@@ -9,7 +9,7 @@ if it disagrees with this file, the README wins and this file gets fixed.
 ## Contents
 1. Pick the route
 2. Fork (fork route only)
-3. Write the marketplace entry (fork route only)
+3. Write the marketplace entry (fork and own-plugin routes)
 4. Install for both accounts
 5. Record it in the Home Repo
 
@@ -25,7 +25,7 @@ if it disagrees with this file, the README wins and this file gets fixed.
   `.claude-plugin/plugin.json` (no `version` field, so updates track
   commits) and its skills under `skills/<skill>/`. Its entry in step 3 is
   `{"name": "<name>", "source": "./plugins/<name>", "description": "..."}`.
-  Then steps 4 and 5. Never as a loose skill in the Home Repo's
+  Steps 3 to 5. Never as a loose skill in the Home Repo's
   `.claude/skills/`.
 - **Anything else**: steps 2 to 5.
 
@@ -82,6 +82,11 @@ git -C <scratchpad>/claude-marketplace add .claude-plugin/marketplace.json
 git -C <scratchpad>/claude-marketplace commit -m "Add <name> (fork of <owner>/<repo>)"
 git -C <scratchpad>/claude-marketplace push
 ```
+
+For an own plugin, write `plugins/<name>/` in the same clone, run
+`claude plugin validate <scratchpad>/claude-marketplace/plugins/<name>` as
+well, stage `plugins/<name>` together with the manifest, and commit with
+`Add <name> as an own plugin under plugins/`.
 
 If the plugin has a `plugin.json`, also validate the fork itself
 (`gh repo clone sjovy/<fork> <scratchpad>/<fork>` then

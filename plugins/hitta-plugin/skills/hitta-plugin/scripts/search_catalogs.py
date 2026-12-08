@@ -116,8 +116,47 @@ def same_path(a, b):
     return os.path.normcase(os.path.normpath(str(a))) == os.path.normcase(os.path.normpath(str(b)))
 
 
-def misplaced():
-    """Yield lines for loose Home Repo skills and anything outside the Home Repo's project scope."""
+def home_repo_installs():
+    """Yield (plugin id, install path) for project-scope installs in the Home Repo, both accounts."""
+    for cfg in CONFIG_DIRS:
+        installed = load_json(cfg / "plugins" / "installed_plugins.json") or {}
+        for pid, records in (installed.get("plugins") or {}).items():
+            for r in records:
+                if r.get("scope") == "project" and same_path(r.get("projectPath", ""), HOME_REPO):
+                    yield pid, Path(r.get("installPath", ""))
+
+
+def plugin_skills(enabled):
+    """Map skill name -> enabled plugin id, from the installed copies."""
+    owner = {}
+    for pid, path in home_repo_installs():
+        if pid in enabled:
+            for md in list(path.glob("skills/*/SKILL.md")) + list(path.glob("SKILL.md")):
+                name = md.parent.name
+                for line in md.read_text(encoding="utf-8", errors="replace").splitlines()[1:20]:
+                    if line.startswith("name:"):
+                        name = line[5:].strip().strip("\"'")
+                        break
+                owner.setdefault(name, pid)
+    return owner
+
+
+def project_dirs():
+    """Yield (.claude dir, project path) for every project subfolder of the Home Repo."""
+    for depth in range(1, 5):
+        for dot in sorted(HOME_REPO.glob("/".join(["*"] * depth) + "/.claude")):
+            yield dot, dot.parent.relative_to(HOME_REPO).as_posix()
+
+
+def project_skills():
+    """Yield (skill name, project) for every project's .claude/skills/."""
+    for dot, project in project_dirs():
+        for name in skill_names(dot / "skills"):
+            yield name, project
+
+
+def misplaced(enabled, projects):
+    """Yield one line per violation of the placement rules."""
     for name in skill_names(HOME_REPO / ".claude" / "skills"):
         yield f"{name}  loose skill in the Home Repo's .claude/skills/ (should be a plugin in sjovy)"
     for cfg in CONFIG_DIRS:
@@ -132,16 +171,23 @@ def misplaced():
                     where = r.get("projectPath") or ""
                     yield f"{pid}  plugin installed, scope {r.get('scope')} {where} ({cfg.name})".rstrip()
         for name in skill_names(cfg / "skills"):
-            yield f"{name}  user skill ({cfg.name})"
-    for depth in range(1, 5):
-        for dot in sorted(HOME_REPO.glob("/".join(["*"] * depth) + "/.claude")):
-            project = dot.parent.relative_to(HOME_REPO).as_posix()
-            for name in skill_names(dot / "skills"):
-                yield f"{name}  project skill in {project}"
-            for f in ("settings.json", "settings.local.json"):
-                for pid, on in ((load_json(dot / f) or {}).get("enabledPlugins") or {}).items():
-                    if on:
-                        yield f"{pid}  plugin enabled in {project}/.claude/{f}"
+            if not name.endswith("(claude.ai synced)"):
+                yield f"{name}  user skill ({cfg.name}), not claude.ai synced"
+    for dot, project in project_dirs():
+        for f in ("settings.json", "settings.local.json"):
+            for pid, on in ((load_json(dot / f) or {}).get("enabledPlugins") or {}).items():
+                if on:
+                    yield f"{pid}  plugin enabled in {project}/.claude/{f}"
+    by_plugin = plugin_skills(enabled)
+    for name, project in projects:
+        if name in by_plugin:
+            yield f"{name}  project skill in {project} duplicates a skill of {by_plugin[name]}"
+    where = {}
+    for name, project in projects:
+        where.setdefault(name, []).append(project)
+    for name, places in sorted(where.items()):
+        if len(places) > 1:
+            yield f"{name}  project skill duplicated in {', '.join(places)}"
 
 
 def main(argv):
@@ -161,8 +207,12 @@ def main(argv):
         for pid in sorted(enabled):
             show(by_id.get(pid, {"id": pid, "review": "?", "repo": "", "publisher": "",
                                  "updated": "", "summary": "(not in any local catalog)"}), enabled)
-        print("\n== Misplaced (should be empty, apart from claude.ai synced skills)\n")
-        for line in misplaced():
+        projects = list(project_skills())
+        print("\n== Project skills (allowed, each for its own project)\n")
+        for name, project in projects:
+            print(f"{name}  {project}")
+        print("\n== Misplaced (should be empty)\n")
+        for line in misplaced(enabled, projects):
             print(line)
         return 0
     if not argv:

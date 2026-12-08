@@ -20,7 +20,9 @@ marketplace repo. All of them are installed in the Home Repo
 (`C:\Users\ThomasSjovy\ClaudeCode`) at project scope, for both accounts, and
 nowhere else. Never at user or local scope, never in a project subfolder.
 Nothing is installed twice. The Home Repo holds no loose skills in
-`.claude/skills/`.
+`.claude/skills/`. A project subfolder's `.claude/skills/` may hold skills
+developed for that project, as long as no other project or enabled plugin
+has a skill of the same name.
 
 ## 1. Know what is already there
 
@@ -28,11 +30,13 @@ Start here, because the best outcome is often "you already have this".
 
 - Everything already installed, and where:
   `python -I "${CLAUDE_SKILL_DIR}/scripts/search_catalogs.py" --installed`
-  It lists the Home Repo's enabled plugins with descriptions, then anything
-  misplaced: loose skills in the Home Repo's `.claude/skills/` (each should
-  become a plugin), and anything enabled or installed elsewhere: user scope
-  in either account, other project paths, skills in project subfolders. The
-  claude.ai-synced skills (docx, pdf and so on) are expected there.
+  It lists the Home Repo's enabled plugins with descriptions, the project
+  skills (allowed, for information), then anything misplaced: loose skills
+  in the Home Repo's `.claude/skills/` (each should become a plugin), plugins
+  installed anywhere but project scope in the Home Repo, plugins enabled at
+  user scope or in a project's settings, user skills that are not
+  claude.ai-synced, and project skills whose name duplicates an enabled
+  plugin's skill or another project's skill.
 - The sjovy marketplace as it is on GitHub, including plugins listed there
   but not enabled:
   `gh api repos/sjovy/claude-marketplace/contents/.claude-plugin/marketplace.json --jq .content | base64 -d`
@@ -42,8 +46,8 @@ candidate that duplicates or overlaps something installed (same trigger
 territory, hooks on the same events, a duplicate MCP server) is dropped.
 Thomas's constitution says no skill may interfere with an enabled plugin.
 When a candidate is clearly better than what is installed, present it as a
-swap, never as an addition. If the inventory shows a copy outside the Home
-Repo, point it out to Thomas rather than moving or deleting it yourself.
+swap, never as an addition. If the inventory lists anything as Misplaced,
+point it out to Thomas rather than moving or deleting it yourself.
 
 ## 2. Search
 
