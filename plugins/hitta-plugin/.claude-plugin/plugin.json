@@ -1,0 +1,7 @@
+{
+  "name": "hitta-plugin",
+  "description": "Find, vet and adopt a new Claude Code plugin or skill through the sjovy fork marketplace: inventory what is already installed, search the local catalogs, skills.sh and GitHub, vet candidates (popularity, owner, content, executable surface, version behaviour), then fork, list and install the chosen one at project scope in the Home Repo for both accounts.",
+  "author": {
+    "name": "Thomas Sjovy"
+  }
+}

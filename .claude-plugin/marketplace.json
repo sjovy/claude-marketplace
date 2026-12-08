@@ -31,6 +31,11 @@
         "ref": "main"
       },
       "description": "A one command-line tool for Drive, Gmail, Calendar, Sheets, Docs, Chat, Admin, and more. Reads Google's own Discovery Service at runtime and builds its entire command surface dynamically. When Google Workspace adds an API endpoint or method, gws picks it up automatically."
+    },
+    {
+      "name": "hitta-plugin",
+      "source": "./plugins/hitta-plugin",
+      "description": "Thomas's own skill for finding, vetting and adopting a new Claude Code plugin or skill: inventories what is already installed, searches the local catalogs, skills.sh and GitHub, vets candidates (popularity, owner, content, executable surface, version behaviour), then forks the chosen one to sjovy, lists it here and installs it at project scope in the Home Repo for both accounts."
     }
   ]
 }

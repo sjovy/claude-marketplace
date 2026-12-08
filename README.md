@@ -106,6 +106,31 @@ Normally: **nothing to do.** The nightly sync fast-forwards the fork, auto-updat
 
 ---
 
+## Own plugins
+
+Every skill of my own that is true across projects ships as a plugin in this
+marketplace, never as a loose skill. Own plugins live in this repo under
+`plugins/<name>/`:
+
+```
+plugins/<name>/
+  .claude-plugin/plugin.json   # name, description, author; NO "version" field
+  skills/<skill>/SKILL.md      # plus any references/ and scripts/
+```
+
+- **No `version` field** in `plugin.json`, so installed copies track this
+  repo's commits instead of sticking to a stale version.
+- **Entry** in `.claude-plugin/marketplace.json` with a relative source:
+  `{"name": "<name>", "source": "./plugins/<name>", "description": "..."}`.
+- **Installed at project scope in the Home Repo** (`C:\Users\ThomasSjovy\ClaudeCode`),
+  for both accounts (personal and Teams), with
+  `claude plugin install <name>@sjovy --scope project`.
+- Skills refer to their own bundled files with `${CLAUDE_SKILL_DIR}` (or
+  `${CLAUDE_PLUGIN_ROOT}` for files shared across the plugin), never with a
+  hard-coded path.
+
+---
+
 ## Command cheat-sheet
 
 | Command | What it does |
