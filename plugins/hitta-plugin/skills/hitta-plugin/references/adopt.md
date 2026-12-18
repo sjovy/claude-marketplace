@@ -129,6 +129,6 @@ latest version". Under each account's `CLAUDE_CONFIG_DIR` as above:
    not).
 2. `STATUS.md`: add the plugin to the plugin list in the settings bullet.
 3. Commit only those files in the Home Repo, message
-   `Plugins: add <name>`. The post-commit hook pushes.
+   `Plugins: add <name>`. Push is a separate step, done when Thomas asks.
 4. Tell Thomas to run `/reload-plugins` or restart Claude Code, in both
    accounts.
