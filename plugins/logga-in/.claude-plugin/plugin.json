@@ -1,0 +1,7 @@
+{
+  "name": "logga-in",
+  "description": "Ask Thomas to sign in before the built-in browser is needed, keep working meanwhile, and say when he can sign out again.",
+  "author": {
+    "name": "Thomas Sjovy"
+  }
+}

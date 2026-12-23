@@ -36,6 +36,11 @@
       "name": "hitta-plugin",
       "source": "./plugins/hitta-plugin",
       "description": "Thomas's own skill for finding, vetting and adopting a new Claude Code plugin or skill: inventories what is already installed, searches the local catalogs, skills.sh and GitHub, vets candidates (popularity, owner, content, executable surface, version behaviour), then forks the chosen one to sjovy, lists it here and installs it at project scope in the Home Repo for both accounts."
+    },
+    {
+      "name": "logga-in",
+      "source": "./plugins/logga-in",
+      "description": "Thomas's own skill for work that needs a signed-in page in the built-in browser: checks first, asks him to sign in early, keeps working meanwhile, does all browser steps in one go and says when he can sign out."
     }
   ]
 }
